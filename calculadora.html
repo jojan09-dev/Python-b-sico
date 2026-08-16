@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --panel: #16213e;
+    --accent: #0f9b8e;
+    --accent-soft: #14b8a6;
+    --op: #ffb703;
+    --text: #eaeaea;
+    --muted: #8892a6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 30% 20%, #22283f, var(--bg) 60%);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  .calc {
+    width: 320px;
+    background: var(--panel);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .titulo {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .pantalla {
+    background: #0d1424;
+    border-radius: 14px;
+    padding: 20px 16px;
+    margin-bottom: 18px;
+    text-align: right;
+    overflow: hidden;
+  }
+  .historial {
+    color: var(--muted);
+    font-size: 14px;
+    min-height: 18px;
+  }
+  .resultado {
+    color: var(--text);
+    font-size: 36px;
+    font-weight: 600;
+    word-break: break-all;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  button {
+    border: none;
+    border-radius: 14px;
+    padding: 18px 0;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #1f2a44;
+    color: var(--text);
+    transition: transform 0.08s ease, filter 0.15s ease;
+  }
+  button:active { transform: scale(0.93); }
+  button:hover { filter: brightness(1.15); }
+  .op { background: var(--op); color: #2a1c00; }
+  .igual { background: var(--accent-soft); color: #06251f; grid-column: span 2; }
+  .clear { background: #e63946; color: white; }
+  .cero { grid-column: span 2; }
+</style>
+</head>
+<body>
+  <div class="calc">
+    <div class="titulo">Calculadora — Python básico</div>
+    <div class="pantalla">
+      <div class="historial" id="historial">&nbsp;</div>
+      <div class="resultado" id="resultado">0</div>
+    </div>
+    <div class="grid">
+      <button class="clear" onclick="limpiar()">C</button>
+      <button onclick="borrar()">⌫</button>
+      <button class="op" onclick="agregarOperador('%')">%</button>
+      <button class="op" onclick="agregarOperador('/')">÷</button>
+
+      <button onclick="agregarNumero('7')">7</button>
+      <button onclick="agregarNumero('8')">8</button>
+      <button onclick="agregarNumero('9')">9</button>
+      <button class="op" onclick="agregarOperador('*')">×</button>
+
+      <button onclick="agregarNumero('4')">4</button>
+      <button onclick="agregarNumero('5')">5</button>
+      <button onclick="agregarNumero('6')">6</button>
+      <button class="op" onclick="agregarOperador('-')">−</button>
+
+      <button onclick="agregarNumero('1')">1</button>
+      <button onclick="agregarNumero('2')">2</button>
+      <button onclick="agregarNumero('3')">3</button>
+      <button class="op" onclick="agregarOperador('+')">+</button>
+
+      <button class="cero" onclick="agregarNumero('0')">0</button>
+      <button onclick="agregarNumero('.')">.</button>
+      <button class="igual" onclick="calcular()">=</button>
+    </div>
+  </div>
+
+<script>
+  let expresion = "";
+
+  function actualizarPantalla() {
+    document.getElementById("historial").textContent = expresion || "\u00a0";
+  }
+
+  function agregarNumero(n) {
+    expresion += n;
+    actualizarPantalla();
+    document.getElementById("resultado").textContent = expresion;
+  }
+
+  function agregarOperador(op) {
+    if (expresion === "") return;
+    const ultimo = expresion.trim().slice(-1);
+    if ("+-*/%".includes(ultimo)) {
+      expresion = expresion.slice(0, -1) + op;
+    } else {
+      expresion += op;
+    }
+    document.getElementById("resultado").textContent = expresion;
+  }
+
+  function limpiar() {
+    expresion = "";
+    document.getElementById("resultado").textContent = "0";
+    actualizarPantalla();
+  }
+
+  function borrar() {
+    expresion = expresion.slice(0, -1);
+    document.getElementById("resultado").textContent = expresion || "0";
+    actualizarPantalla();
+  }
+
+  function calcular() {
+    if (expresion === "") return;
+    try {
+      const resultado = Function('"use strict"; return (' + expresion.replace(/%/g, '/100*') + ')')();
+      document.getElementById("historial").textContent = expresion + " =";
+      document.getElementById("resultado").textContent = Number.isFinite(resultado)
+        ? parseFloat(resultado.toFixed(8)).toString()
+        : "Error";
+      expresion = Number.isFinite(resultado) ? resultado.toString() : "";
+    } catch (e) {
+      document.getElementById("resultado").textContent = "Error";
+      expresion = "";
+    }
+  }
+</script>
+</body>
+</html>
